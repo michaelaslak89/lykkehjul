@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lykkehjul</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:radial-gradient(circle at 50% 0%,#1b2333,#0a0d14 70%);color:#f4f6fb;min-height:100vh}
+header{text-align:center;padding:28px 16px 8px}h1{margin:0;font-size:30px;letter-spacing:.22em;text-transform:uppercase;font-weight:300}
+header p{margin:6px 0 0;color:#8b97ad;font-size:13px;letter-spacing:.12em}
+.wrap{display:flex;flex-wrap:wrap;gap:32px;justify-content:center;padding:24px 20px 60px;align-items:flex-start}
+.wheelbox{position:relative;text-align:center}
+#c{max-width:92vw;height:auto;filter:drop-shadow(0 18px 40px rgba(0,0,0,.55))}
+.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:26px solid #ffd166;z-index:2}
+button{cursor:pointer;font:inherit;border:0;border-radius:999px;transition:.2s}
+#spin{margin-top:22px;padding:14px 46px;background:linear-gradient(135deg,#ffd166,#ff9f1c);color:#20160a;font-weight:700;letter-spacing:.18em;text-transform:uppercase;font-size:14px}
+#spin:disabled{opacity:.45;cursor:not-allowed}
+.panel{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:22px;width:340px;max-width:92vw;backdrop-filter:blur(8px)}
+.panel h2{margin:0 0 14px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#8b97ad;font-weight:600}
+.row{display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;margin-bottom:6px}
+.row.turn{background:rgba(255,209,102,.13);box-shadow:inset 0 0 0 1px rgba(255,209,102,.35)}
+.row input{flex:1;background:transparent;border:0;color:#f4f6fb;font-size:15px;outline:none;min-width:0}
+.sc{font-variant-numeric:tabular-nums;font-weight:700;color:#ffd166;min-width:56px;text-align:right}
+.x{background:transparent;color:#6b7688;font-size:18px;padding:0 6px;border-radius:8px}.x:hover{color:#ff6b6b}
+#add{width:100%;margin-top:10px;padding:10px;background:rgba(255,255,255,.07);color:#cfd7e6;font-size:13px;letter-spacing:.1em}
+#add:hover{background:rgba(255,255,255,.13)}
+.legend{font-size:12px;color:#6b7688;margin-top:14px;line-height:1.6}
+.ov{position:fixed;inset:0;background:rgba(5,7,12,.82);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+.ov.on{display:flex}
+.card{background:#141a27;border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:34px;max-width:560px;width:100%;text-align:center}
+.tag{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#8b97ad}
+.pts{font-size:44px;font-weight:200;color:#ffd166;margin:6px 0 18px}
+.q{font-size:20px;line-height:1.5;margin-bottom:22px}
+.ans{display:none;margin:0 0 22px;padding:16px;border-radius:14px;background:rgba(255,209,102,.1);color:#ffd166;font-size:19px;font-weight:600}
+.ans.on{display:block}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.acts button{padding:12px 26px;font-size:14px;letter-spacing:.06em}
+.b1{background:rgba(255,255,255,.1);color:#eef1f7}
+.ok{background:#2fbf71;color:#04220f;font-weight:700}
+.no{background:#e5484d;color:#fff;font-weight:700}
+.skip{background:transparent;color:#6b7688;text-decoration:underline}
+</style></head><body>
+<header><h1>Lykkehjul</h1><p id="turnlbl"></p></header>
+<div class="wrap">
+<div class="wheelbox"><div class="pointer"></div><canvas id="c" width="520" height="520"></canvas><br><button id="spin">Spin</button></div>
+<div class="panel"><h2>Stilling</h2><div id="list"></div><button id="add">+ Tilføj deltager</button>
+<div class="legend">Point stiger 100 &rarr; 3000. Besvarede felter bliver grå og kan ikke bruges igen.<br><span id="left"></span></div></div>
+</div>
+<div class="ov" id="ov"><div class="card"><div class="tag" id="who"></div><div class="pts" id="pts"></div><div class="q" id="q"></div><div class="ans" id="ans"></div><div class="acts" id="acts"></div></div></div>
+<script>
+var Q=[{"q":"Hvor var duerne fløjet fra i Johnny Madsens 'Griseriet på Bounty'?","a":"Bremen","p":100},{"q":"Hvor lang tid var der gået siden 'you took my heart away' i Sinead O'Connors 'Nothing Compares 2 U'?","a":"7 hours and 15 days","p":200},{"q":"Hvilken vin synges der om i Kandis' 'Lonnie fra Berlin'?","a":"Chateauneuf du Pape","p":300},{"q":"Hvilken by nævnes først i Morten Breums 'Fest'?","a":"New York","p":400},{"q":"Hvad er blevet koldt i Dido's 'Thank You'?","a":"Hendes te","p":500},{"q":"Hvilket bygningsværk har Poul Krebs set i sangen 'Mesterværk'?","a":"Katedralen i Barcelona","p":600},{"q":"Hvilken ugedag tog Craig David 'her for a drink'?","a":"Tirsdag / Tuesday","p":700},{"q":"Hvad spiste Ed Sheeran i sangen 'American Town'?","a":"Chinese food","p":800},{"q":"Hvilken spiritus står på bordet i Lars Lilholts 'Café Måneskin'?","a":"Gin","p":900},{"q":"Hvor kommer de små piger fra i Red Hot Chili Peppers' 'Californication'?","a":"Sverige","p":1000},{"q":"Hvilken hovedstad synges der om i Scorpions' 'Wind of Change'?","a":"Moskva","p":1100},{"q":"Niarn og L.O.C. namedropper et spiritusbrand og et ølbrand - point for ét af svarene.","a":"Jim Beam + Heineken","p":1200},{"q":"Hvilke plader/LP'er skulle medbringes i Kashmirs 'Mom in Love, Daddy in Space'?","a":"Beach Boys records","p":1300},{"q":"Hvilken farve har tirsdag og onsdag i The Cure's 'Friday I'm in Love'?","a":"Grå","p":1400},{"q":"Hvor mange gange bliver ordet 'lækker' nævnt i Nik & Jays sang af samme navn? (inden for 20 giver rigtigt svar)","a":"74","p":1500},{"q":"3 af disse 4 klubber har vundet det nationale mesterskab 36 gange - hvilken klub har ikke? Real Madrid, Olympiakos, Ajax eller Juventus","a":"Olympiakos","p":1600},{"q":"3 af disse 4 spillere var 17 da de scorede deres første ligamål - hvem var ikke 17 år? Totti, Pato, Messi eller Owen","a":"Pato (18 år)","p":1700},{"q":"Hvor sluttede Rehhagel sin trænerkarriere? Bayern München, Hoffenheim, Mainz eller Hertha Berlin","a":"Hertha Berlin","p":1800},{"q":"Hvem har flest assists i en ligasæson af: Özil, C. Ronaldo, Payet eller Ronaldinho?","a":"Payet 21 (Özil 19, Ronaldinho 18, Ronaldo 17)","p":1900},{"q":"Hvem har flest mål i sin ligadebut af: Klose, Højlund, Maradona og F. Inzaghi?","a":"Maradona 11 (Højlund 10, Klose 9, Inzaghi 2)","p":2000},{"q":"Hvem har spillet for flest klubber inkl. udlån (1 klub tæller 1 gang)? Zlatan, Tevez, Anelka eller Lukaku","a":"Anelka 12 (Zlatan 9, Lukaku 9, Tevez 7)","p":2100},{"q":"Hvor havde Mourinho flest ligakampe: Chelsea 2. gang, Roma, Inter eller Porto?","a":"Roma 138 (Chelsea 136, Porto 127, Inter 108)","p":2200},{"q":"Nicklas Helenius har spillet for AaB, OB, AGF og Silkeborg - hvor scorede han flest mål i én ligasæson?","a":"AaB - 16 mål","p":2300},{"q":"Hvilket hold tabte AaB hhv. 5-1 og 5-0 til i 25/26-sæsonen? Hobro, Esbjerg, Lyngby eller Aarhus Fremad","a":"Aarhus Fremad","p":2400},{"q":"Hvem har flest mål i en debutsæson af: F. Llorente (Swansea 16/17), D. Villa (Zaragoza 03/04), F. Torres (Atl. Madrid 02/03) eller Michu (Rayo Vallecano 11/12)?","a":"Villa 17 (Llorente 15, Michu 15, Torres 13)","p":2500},{"q":"Hvem blev nr. 3 i Bundesligaen i 25/26-sæsonen? Dortmund, Leipzig, Leverkusen eller Frankfurt","a":"Leipzig","p":2600},{"q":"Hvilken af disse spillere har flest kampe i Bundesligaen? Raul, Nistelrooy, O. Dembélé eller Hakimi","a":"Raul 66 (Hakimi 54, Nistelrooy 36, Dembélé 32)","p":2700},{"q":"Hvilken trøjesponsor havde Tottenham i 02/03-sæsonen? Holsten, Thomson, Mansion eller Hewlett Packard","a":"Thomson","p":2800},{"q":"Hvilken trøjesponsor havde Juventus i 97/98-sæsonen? Tele+, Sony, FastWeb eller Danone","a":"Sony","p":2900},{"q":"Hvilken trøjesponsor havde Dortmund i 15/16-sæsonen? Evonik, E.ON, 1&1 eller s.Oliver","a":"Evonik","p":3000}];
+var players=[1,2,3,4,5].map(function(n){return{name:"Deltager "+n,score:0}});
+var turn=0,rot=0,spinning=false,done={};
+var cv=document.getElementById("c"),ctx=cv.getContext("2d"),N=Q.length,seg=Math.PI*2/N;
+function draw(){var R=250,cx=260,cy=260;ctx.clearRect(0,0,520,520);
+for(var i=0;i<N;i++){var a0=rot+i*seg-Math.PI/2-seg/2,a1=a0+seg;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R,a0,a1);ctx.closePath();
+ctx.fillStyle=done[i]?"#2a3040":(i%2?"#243049":"#2f3f60");ctx.fill();ctx.strokeStyle="rgba(255,255,255,.10)";ctx.stroke();
+ctx.save();ctx.translate(cx,cy);ctx.rotate(a0+seg/2);ctx.textAlign="right";ctx.fillStyle=done[i]?"#5b6478":"#ffd166";ctx.font="600 15px system-ui";ctx.fillText(Q[i].p,R-16,5);ctx.restore();}
+ctx.beginPath();ctx.arc(cx,cy,46,0,Math.PI*2);ctx.fillStyle="#0e131d";ctx.fill();ctx.strokeStyle="#ffd166";ctx.lineWidth=2;ctx.stroke();
+ctx.fillStyle="#ffd166";ctx.font="300 13px system-ui";ctx.textAlign="center";ctx.fillText("SPIN",cx,cy+5);}
+function renderList(){var L=document.getElementById("list");L.innerHTML="";
+players.forEach(function(p,i){var d=document.createElement("div");d.className="row"+(i===turn?" turn":"");
+var inp=document.createElement("input");inp.value=p.name;inp.oninput=function(){p.name=inp.value;lbl()};
+var s=document.createElement("div");s.className="sc";s.textContent=p.score;
+var x=document.createElement("button");x.className="x";x.innerHTML="&times;";x.onclick=function(){if(players.length<2)return;players.splice(i,1);if(turn>=players.length)turn=0;renderList();lbl()};
+d.appendChild(inp);d.appendChild(s);d.appendChild(x);L.appendChild(d);});
+document.getElementById("left").textContent="Tilbage: "+(N-Object.keys(done).length)+" af "+N+" spørgsmål";}
+function lbl(){document.getElementById("turnlbl").textContent=players.length?("Tur: "+players[turn].name):"";}
+document.getElementById("add").onclick=function(){players.push({name:"Deltager "+(players.length+1),score:0});renderList()};
+function nextTurn(){turn=(turn+1)%players.length;renderList();lbl()}
+function open(i){var p=players[turn];document.getElementById("who").textContent=p.name;
+document.getElementById("pts").textContent=Q[i].p+" point";document.getElementById("q").textContent=Q[i].q;
+var an=document.getElementById("ans");an.textContent="Svar: "+Q[i].a;an.className="ans";
+var A=document.getElementById("acts");A.innerHTML="";
+var sv=document.createElement("button");sv.className="b1";sv.textContent="Svar";sv.onclick=function(){an.className="ans on";sv.style.display="none";ok.style.display="";no.style.display="";};
+var ok=document.createElement("button");ok.className="ok";ok.textContent="Rigtigt";ok.style.display="none";ok.onclick=function(){p.score+=Q[i].p;finish(i)};
+var no=document.createElement("button");no.className="no";no.textContent="Forkert";no.style.display="none";no.onclick=function(){finish(i)};
+var sk=document.createElement("button");sk.className="skip";sk.textContent="Luk uden svar";sk.onclick=function(){document.getElementById("ov").className="ov"};
+A.appendChild(sv);A.appendChild(ok);A.appendChild(no);A.appendChild(sk);
+document.getElementById("ov").className="ov on";}
+function finish(i){done[i]=1;document.getElementById("ov").className="ov";draw();nextTurn();}
+document.getElementById("spin").onclick=function(){if(spinning||!players.length)return;
+var free=[];for(var i=0;i<N;i++)if(!done[i])free.push(i);
+if(!free.length){alert("Alle spørgsmål er brugt!");return}
+var target=free[Math.floor(Math.random()*free.length)];
+var start=rot,dur=2800,t0=performance.now();
+var base=-target*seg,turns=Math.PI*2*4;
+var end=base+turns+Math.ceil((start-base)/(Math.PI*2))*Math.PI*2;
+spinning=true;this.disabled=true;
+function step(t){var k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);rot=start+(end-start)*e;draw();
+if(k<1)requestAnimationFrame(step);else{spinning=false;document.getElementById("spin").disabled=false;open(target)}}
+requestAnimationFrame(step);};
+renderList();lbl();draw();
+</script></body></html>
